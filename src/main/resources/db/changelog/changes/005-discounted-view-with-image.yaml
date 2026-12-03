@@ -1,0 +1,14 @@
+# Зміна 005 (оглядово) — додати image_url до view books_discounted.
+#
+# View з 003 віддавав лише id, title, price, тому картки знижок на UI були без фото.
+# Вже застосований changeSet правити не можна (checksum), тому ПЕРЕСТВОРЮЄМО view
+# новим changeSet: createView з replaceIfExists виконує CREATE OR REPLACE VIEW.
+databaseChangeLog:
+  - changeSet:
+      id: 005-discounted-view-with-image
+      author: amazonua
+      changes:
+        - createView:
+            viewName: books_discounted
+            replaceIfExists: true
+            selectQuery: "SELECT id, title, price, image_url FROM books WHERE price < 1500"

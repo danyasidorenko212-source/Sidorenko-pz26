@@ -1,0 +1,26 @@
+# Зміна 009 — векторний пошук (pgvector).
+#
+# Заняття 2/4 (векторний пошук «за змістом»). Вмикаємо розширення pgvector і додаємо до
+# books стовпець embedding типу vector(64) — числовий вектор, що кодує «зміст» товару.
+#
+# ВАЖЛИВО: pgvector лише ЗБЕРІГАЄ й ПОРІВНЮЄ вектори — САМ вектор рахує застосунок
+# (EmbeddingService), а не БД. Тому тут embedding НЕ заповнюємо (лишається NULL до того,
+# як товар збережуть через застосунок/сидер). Розмірність 64 — навчальна (у реальних
+# моделях 384/768/1536).
+#
+# Образ БД — pgvector/pgvector:pg16 (звичайний postgres не має extension vector).
+databaseChangeLog:
+  - changeSet:
+      id: 009-pgvector-embedding
+      author: amazonua
+      changes:
+        # 1) увімкнути розширення (дає тип vector та оператори відстані <->, <=>, <#>)
+        - sql: { sql: "CREATE EXTENSION IF NOT EXISTS vector" }
+
+        # 2) стовпець для ембедингу товару (фіксована довжина 64)
+        - sql: { sql: "ALTER TABLE books ADD COLUMN embedding vector(64)" }
+
+        # 3) HNSW-індекс для швидкого пошуку найближчих сусідів за L2-відстанню (<->).
+        #    vector_l2_ops — клас операторів для оператора <-> (евклідова відстань).
+        - sql:
+            sql: "CREATE INDEX idx_books_embedding ON books USING hnsw (embedding vector_l2_ops)"

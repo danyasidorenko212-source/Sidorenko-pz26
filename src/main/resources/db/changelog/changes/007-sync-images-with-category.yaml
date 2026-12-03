@@ -1,0 +1,23 @@
+# Зміна 007 — синхронізувати фото товарів з їхньою категорією.
+#
+# У ранніх seed-міграціях для деяких категорій (Накопичувачі, Кабелі…) image_url вказував
+# на наявні тоді картинки (monitor/mouse), тож на сторінці групи фото не відповідали товарам.
+# Тут одним UPDATE проставляємо кожному товару категорійну іконку /images/categories/<slug>.svg.
+# Це МІГРАЦІЯ ДАНИХ (не схеми): окремий changeSet із кількома sql-кроками.
+#
+# Попередні seed-changeSet'и НЕ правимо (checksum) — виправляємо дані новим changeSet'ом.
+databaseChangeLog:
+  - changeSet:
+      id: 007-sync-images-with-genre
+      author: amazonua
+      changes:
+        # books.image_url ← категорійна іконка
+        - sql: { sql: "UPDATE books SET image_url = '/images/categories/audio.svg'       WHERE genre = 'Аудіо'" }
+        - sql: { sql: "UPDATE books SET image_url = '/images/categories/monitors.svg'    WHERE genre = 'Монітори'" }
+        - sql: { sql: "UPDATE books SET image_url = '/images/categories/peripherals.svg' WHERE genre = 'Периферія'" }
+        - sql: { sql: "UPDATE books SET image_url = '/images/categories/accessories.svg' WHERE genre = 'Аксесуари'" }
+        - sql: { sql: "UPDATE books SET image_url = '/images/categories/cables.svg'      WHERE genre = 'Кабелі'" }
+        - sql: { sql: "UPDATE books SET image_url = '/images/categories/storage.svg'     WHERE genre = 'Накопичувачі'" }
+        # галерея (book_images): беремо актуальне фото з books по тому ж товару
+        - sql:
+            sql: "UPDATE book_images pi SET image_url = p.image_url FROM books p WHERE pi.book_id = p.id"

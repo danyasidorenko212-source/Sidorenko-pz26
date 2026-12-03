@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 430" width="860" height="430" font-family="sans-serif">
+  <rect x="0" y="0" width="860" height="430" fill="#f8fafc"/>
+  <text x="430" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Додавання коментаря: шлях крізь шари + перевірка існування</text>
+
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#dc2626"/>
+    </marker>
+    <marker id="ac" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0ea5e9"/>
+    </marker>
+  </defs>
+
+  <!-- client -->
+  <rect x="40" y="70" width="150" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="115" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Клієнт</text>
+  <text x="115" y="112" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="monospace">POST .../comments</text>
+  <line x1="190" y1="98" x2="240" y2="98" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- controller -->
+  <rect x="240" y="70" width="170" height="56" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="325" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">CommentController</text>
+  <text x="325" y="112" text-anchor="middle" font-size="10.5" fill="#64748b">@Valid ReviewRequest</text>
+  <line x1="410" y1="98" x2="460" y2="98" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- service -->
+  <rect x="460" y="70" width="180" height="56" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="550" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">CommentServiceImpl</text>
+  <text x="550" y="112" text-anchor="middle" font-size="10.5" fill="#64748b">валідація + логіка</text>
+
+  <!-- check book exists (down to postgres) -->
+  <line x1="550" y1="126" x2="550" y2="196" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+  <text x="625" y="165" text-anchor="middle" font-size="11" fill="#64748b">крок 1: книга є?</text>
+  <rect x="430" y="196" width="240" height="52" rx="10" fill="#2563eb"/>
+  <text x="550" y="218" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">BookRepository (Postgres)</text>
+  <text x="550" y="236" text-anchor="middle" font-size="10.5" fill="#dbeafe" font-family="monospace">existsById(bookId)</text>
+
+  <!-- 404 branch -->
+  <line x1="430" y1="222" x2="300" y2="222" stroke="#dc2626" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="120" y="196" width="180" height="52" rx="10" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="210" y="218" text-anchor="middle" font-size="12.5" font-weight="700" fill="#dc2626">немає → 404</text>
+  <text x="210" y="236" text-anchor="middle" font-size="10.5" fill="#64748b">коментар не зберігаємо</text>
+
+  <!-- save to mongo -->
+  <line x1="550" y1="248" x2="550" y2="312" stroke="#0ea5e9" stroke-width="2" marker-end="url(#ac)"/>
+  <text x="640" y="283" text-anchor="middle" font-size="11" fill="#64748b">крок 2: є → зберегти</text>
+  <rect x="430" y="312" width="240" height="56" rx="10" fill="#0ea5e9"/>
+  <text x="550" y="336" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">CommentRepository (Mongo)</text>
+  <text x="550" y="354" text-anchor="middle" font-size="10.5" fill="#e0f2fe" font-family="monospace">save(comment) → 201 Created</text>
+
+  <!-- note -->
+  <rect x="60" y="300" width="330" height="80" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="225" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Чому перевірка в коді, а не FK</text>
+  <text x="225" y="344" text-anchor="middle" font-size="11" fill="#64748b">Postgres і Mongo — різні сховища, зовнішнього</text>
+  <text x="225" y="360" text-anchor="middle" font-size="11" fill="#64748b">ключа між ними немає. Узгодженість двох БД</text>
+  <text x="225" y="376" text-anchor="middle" font-size="11" fill="#64748b">забезпечує застосунок (polyglot persistence).</text>
+</svg>
